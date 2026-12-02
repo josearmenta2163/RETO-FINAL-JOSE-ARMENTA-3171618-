@@ -199,7 +199,7 @@ m6() {
     || { echo "falta el rol $ROL_RESPALDO (LOGIN, sin superusuario)"; return 1; }
   [ "$(sql -c "SELECT has_table_privilege('$ROL_RESPALDO', 'libros', 'SELECT') AND NOT has_table_privilege('$ROL_RESPALDO', 'libros', 'INSERT')")" = t ] \
     || { echo "$ROL_RESPALDO debe poder leer (SELECT) y no escribir (INSERT)"; return 1; }
-  docker run --rm --user "$(id -u):$(id -g)" -v "$P/respaldos:/r" -e RESTIC_PASSWORD="$(restic_pw)" \
+  docker run --rm -v "$P/respaldos:/r" -e RESTIC_PASSWORD="$(restic_pw)" \
     "$RESTIC_IMG" --no-cache -r /r/restic snapshots --json 2>/dev/null | grep -q '"id"' \
     || { echo "no hay ninguna instantánea restic en respaldos/restic (con la contraseña de .env)"; return 1; }
   bitacora_ok 6
